@@ -10,7 +10,7 @@
 
 #define USAGE "fdreserve n prog..."
 
-#define MAXFDS 1024
+#define MAXFDS 999999
 
 unsigned int fdreserve_doit (char *modif, unsigned int i, int fd)
 {
@@ -31,23 +31,23 @@ int main (int argc, char const *const *argv)
     strerr_dieusage(100, USAGE) ;
   {
     struct rlimit lim ;
-    if (getrlimit(RLIMIT_NOFILE, &lim) < 0) strerr_diefu1sys(111, "getrlimit") ;
-    if (n > lim.rlim_cur) strerr_dief1x(100, "too many requested fds") ;
+    if (getrlimit(RLIMIT_NOFILE, &lim) < 0) strerr_diefusys(111, "getrlimit") ;
+    if (n > lim.rlim_cur || n > MAXFDS) strerr_dief(100, "too many requested fds") ;
   }
   {
-    char modif[12 * n] ;  /* enough for n times "FDaaaa=bbbb\0" */
+    char modif[16 * n] ;  /* enough for n times "FDaaaaaa=bbbbbb\0" */
     unsigned int j = 0 ;
     {
       int fd[n >> 1][2] ;
       unsigned int i = 0 ;
       for (; i < (n>>1) ; i++)
         if (pipe(fd[i]) < 0)
-          strerr_diefu1sys(111, "reserve fds") ;
+          strerr_diefusys(111, "reserve fds") ;
       if (n & 1)
       {
         int lastfd = openb_read("/dev/null") ;
         if (lastfd < 0)
-          strerr_diefu1sys(111, "reserve last fd") ;
+          strerr_diefusys(111, "reserve last fd") ;
         fd_close(lastfd) ;
         j += fdreserve_doit(modif + j, n-1, lastfd) ;
       }
