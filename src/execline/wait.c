@@ -117,7 +117,7 @@ static pid_t wait_nohang_list_all (void *data, int *wstat)
     }
     if (p->pids[i] == p->last)
     {
-      if (r == -1) p->last = 0 ;
+      if (r == -1) p->last = -1 ;
       else p->lastwstat = w ;
     }
     p->pids[i] = p->pids[--p->n] ;

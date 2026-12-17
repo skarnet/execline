@@ -40,7 +40,6 @@ int main (int argc, char const **argv)
   if (strchr(var, '=')) strerr_dief2x(100, "invalid variable name: ", var) ;
   
   argc1 = el_semicolon(argv) ;
-  if (!argc1) strerr_dief1x(100, "empty block") ;
   if (argc1 >= argc) strerr_dief1x(100, "unterminated block") ;
   if (argc1 + 1 == argc) dieusage() ;
 

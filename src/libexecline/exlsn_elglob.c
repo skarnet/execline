@@ -70,8 +70,8 @@ int exlsn_elglob (int argc, char const **argv, char const *const *envp, exlsn_t 
     if (delim ? !stralloc_cats(&info->values, pglob.gl_pathv[i]) || !stralloc_catb(&info->values, delim, 1) :
                 !netstring_appendb(&info->values, pglob.gl_pathv[i], strlen(pglob.gl_pathv[i])))
       goto globerr ;
-  if (delim && *delim && dochomp) info->values.len-- ;
-  if (delim && !*delim) blah.n = pglob.gl_pathc ;
+  if (delim && *delim && dochomp && pglob.gl_pathc) info->values.len-- ;
+  if (delim && (!*delim || !pglob.gl_pathc)) blah.n = pglob.gl_pathc ;
   else if (!stralloc_0(&info->values)) goto globerr ;
   globfree(&pglob) ;
 
