@@ -9,8 +9,9 @@
 
 #include <skalibs/posixplz.h>
 #include <skalibs/stat.h>
+#include <skalibs/uint64.h>
 #include <skalibs/types.h>
-#include <skalibs/strerr.h>
+#include <skalibs/envexec.h>
 #include <skalibs/djbtime.h>
 #include <skalibs/djbunix.h>
 
@@ -183,7 +184,7 @@ static unsigned int eltest_parse (struct eltest_node_s *tree, unsigned int n)
       {
         char fmt[UINT_FMT] ;
         fmt[uint_fmt(fmt, pos)] = 0 ;
-        strerr_dief2x(100, "parse error at argument ", fmt) ;
+        strerr_dief(100, "parse error at argument ", fmt) ;
         break ;
       }
       case 'a' : /* accept */
@@ -231,7 +232,7 @@ static unsigned int eltest_parse (struct eltest_node_s *tree, unsigned int n)
         {
           char fmt[UINT_FMT] ;
           fmt[uint_fmt(fmt, pos)] = 0 ;
-          strerr_dief2x(100, "parse error: bad right parenthesis at argument ", fmt) ;
+          strerr_dief(100, "parse error: bad right parenthesis at argument ", fmt) ;
         }
         stack[sp-2] = stack[sp-1] ;
         sp -= 2 ;
@@ -274,7 +275,7 @@ static unsigned int eltest_parse (struct eltest_node_s *tree, unsigned int n)
         break ;
       }
       default : /* can't happen */
-        strerr_dief1x(101, "internal error, please submit a bug-report.") ;
+        strerr_dief(101, "internal error, please submit a bug-report.") ;
     }
   }
   if (sp != 2) strerr_dief1x(100, "parse error: too many left parentheses") ;
@@ -387,13 +388,13 @@ static int eltest_run (struct eltest_node_s const *tree, unsigned int root)
     {
       struct stat st1, st2 ;
       if (stat(tree[tree[root].arg1].data, &st1) == -1) return 0 ;
-      if (stat(tree[tree[root].arg2].data, &st2) == -1) return 1 ;
+      if (stat(tree[tree[root].arg2].data, &st2) == -1) return 0 ;
       return timespec_cmp(&st1.st_mtim, &st2.st_mtim) > 0 ;
     }
     case T_OLDER :
     {
       struct stat st1, st2 ;
-      if (stat(tree[tree[root].arg1].data, &st1) == -1) return 1 ;
+      if (stat(tree[tree[root].arg1].data, &st1) == -1) return 0 ;
       if (stat(tree[tree[root].arg2].data, &st2) == -1) return 0 ;
       return timespec_cmp(&st1.st_mtim, &st2.st_mtim) < 0 ;
     }
@@ -401,14 +402,14 @@ static int eltest_run (struct eltest_node_s const *tree, unsigned int root)
     {
       struct stat st1, st2 ;
       if (stat(tree[tree[root].arg1].data, &st1) == -1) return 0 ;
-      if (stat(tree[tree[root].arg2].data, &st2) == -1) return 1 ;
+      if (stat(tree[tree[root].arg2].data, &st2) == -1) return 0 ;
       return (st1.st_dev == st2.st_dev) && (st1.st_ino == st2.st_ino) ;
     }
     case T_TERM :
     {
       unsigned int fd ;
       if (!uint0_scan(tree[tree[root].arg1].data, &fd))
-        strerr_dief2x(100, tree[root].data, " requires an integer argument") ;
+        strerr_dief(100, tree[root].data, " requires an integer argument") ;
       return isatty(fd) ;
     }
     case T_NONZERO :
@@ -429,49 +430,49 @@ static int eltest_run (struct eltest_node_s const *tree, unsigned int root)
       return strcmp(tree[tree[root].arg1].data, tree[tree[root].arg2].data) >= 0 ;
     case T_NUMEQUAL :
     {
-      int n1, n2 ;
-      if (!int_scan(tree[tree[root].arg1].data, &n1)
-       || !int_scan(tree[tree[root].arg2].data, &n2))
+      int64_t n1, n2 ;
+      if (!int640_scan(tree[tree[root].arg1].data, &n1)
+       || !int640_scan(tree[tree[root].arg2].data, &n2))
         goto errorint ;
       return n1 == n2 ;
     }
     case T_NUMNEQUAL :
     {
-      int n1, n2 ;
-      if (!int_scan(tree[tree[root].arg1].data, &n1)
-       || !int_scan(tree[tree[root].arg2].data, &n2))
+      int64_t n1, n2 ;
+      if (!int640_scan(tree[tree[root].arg1].data, &n1)
+       || !int640_scan(tree[tree[root].arg2].data, &n2))
         goto errorint ;
       return n1 != n2 ;
     }
     case T_NUMGREATER :
     {
-      int n1, n2 ;
-      if (!int_scan(tree[tree[root].arg1].data, &n1)
-       || !int_scan(tree[tree[root].arg2].data, &n2))
+      int64_t n1, n2 ;
+      if (!int640_scan(tree[tree[root].arg1].data, &n1)
+       || !int640_scan(tree[tree[root].arg2].data, &n2))
         goto errorint ;
       return n1 > n2 ;
     }
     case T_NUMGREATERE :
     {
-      int n1, n2 ;
-      if (!int_scan(tree[tree[root].arg1].data, &n1)
-       || !int_scan(tree[tree[root].arg2].data, &n2))
+      int64_t n1, n2 ;
+      if (!int640_scan(tree[tree[root].arg1].data, &n1)
+       || !int640_scan(tree[tree[root].arg2].data, &n2))
         goto errorint ;
       return n1 >= n2 ;
     }
     case T_NUMLESSER :
     {
-      int n1, n2 ;
-      if (!int_scan(tree[tree[root].arg1].data, &n1)
-       || !int_scan(tree[tree[root].arg2].data, &n2))
+      int64_t n1, n2 ;
+      if (!int640_scan(tree[tree[root].arg1].data, &n1)
+       || !int640_scan(tree[tree[root].arg2].data, &n2))
         goto errorint ;
       return n1 < n2 ;
     }
     case T_NUMLESSERE :
     {
-      int n1, n2 ;
-      if (!int_scan(tree[tree[root].arg1].data, &n1)
-       || !int_scan(tree[tree[root].arg2].data, &n2))
+      int64_t n1, n2 ;
+      if (!int640_scan(tree[tree[root].arg1].data, &n1)
+       || !int640_scan(tree[tree[root].arg2].data, &n2))
         goto errorint ;
       return n1 <= n2 ;
     }
@@ -485,24 +486,24 @@ static int eltest_run (struct eltest_node_s const *tree, unsigned int root)
       {
         char buf[256] ;
         regerror(r, &re, buf, 256) ;
-        strerr_diefu4x(r == REG_ESPACE ? 111 : 100, "compile ", tree[tree[root].arg2].data, " into a regular expression: ", buf) ;
+        strerr_diefu(r == REG_ESPACE ? 111 : 100, "compile ", tree[tree[root].arg2].data, " into a regular expression: ", buf) ;
       }
       r = regexec(&re, tree[tree[root].arg1].data, 0, 0, 0) ;
       regfree(&re) ;
       return !r ;
     }
     default:
-      strerr_dief1x(101, "operation not implemented") ;
+      strerr_dief(101, "operation not implemented") ;
   }
 
 errorint:
-  strerr_dief2x(100, tree[root].data, " requires integer arguments") ;
+  strerr_dief(100, tree[root].data, " requires integer arguments") ;
 }
 
 int main (int argc, char const *const *argv)
 {
   struct eltest_node_s tree[argc+2] ;
-  if (argc <= 1) return 1 ;
+  if (argc <= 1) _exit(1) ;
   PROG = "eltest" ;
-  return !eltest_run(tree, eltest_parse(tree, eltest_lex(tree, argv+1))) ;
+  _exit(!eltest_run(tree, eltest_parse(tree, eltest_lex(tree, argv+1)))) ;
 }

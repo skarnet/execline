@@ -37,7 +37,7 @@ static size_t lw_scanlist (char const *s, uint8_t *tab)
     uint64_t u ;
     size_t l = uint64_scan(s, &u) ;
     if (!l) break ;
-    if (u > 256) strerr_dief(100, "exit codes must be 0 to 255") ;
+    if (u > 255) strerr_dief(100, "exit codes must be 0 to 255") ;
     if (n >= 255) strerr_dief(100, "too many exit codes") ;
     tab[n++] = u ;
     s += l ;

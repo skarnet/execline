@@ -111,10 +111,10 @@ int main (int argc, char const *const *argv, char const *const *envp)
     nc = el_parse_from_string(&sa, stringarg) ;
     switch (nc)
     {
-      case -4: strerr_dief2x(100, "unmatched ", "}") ;
-      case -3: strerr_dief2x(100, "unmatched ", "{") ;
-      case -2: strerr_dief1x(100, "syntax error") ;
-      case -1: strerr_diefu1sys(111, "parse script") ;
+      case -4: strerr_dief(100, "unmatched ", "}") ;
+      case -3: strerr_dief(100, "unmatched ", "{") ;
+      case -2: strerr_dief(100, "syntax error") ;
+      case -1: strerr_diefusys(111, "parse script") ;
       case 0 : return 0 ;
     }
   }
@@ -126,16 +126,16 @@ int main (int argc, char const *const *argv, char const *const *envp)
     if (!argc--) strerr_dieusage(100, USAGE) ;
     dollar0 = *argv++ ;
     fd = openb_read(dollar0) ;
-    if (fd < 0) strerr_diefu3sys(111, "open ", dollar0, " for reading") ;
+    if (fd < 0) strerr_diefusys(111, "open ", dollar0, " for reading") ;
     buffer_init(&b, &fd_readv, fd, buf, BUFFER_INSIZE) ;
     nc = el_parse_from_buffer(&sa, &b) ;
     fd_close(fd) ;
     switch (nc)
     {
-      case -4: strerr_dief4x(100, "unmatched ", "}", " in file ", dollar0) ;
-      case -3: strerr_dief4x(100, "unmatched ", "{", " in file ", dollar0) ;
-      case -2: strerr_dief3x(100, "syntax error", " in file ", dollar0) ;
-      case -1: strerr_diefu3sys(111, "parse script", " in file ", dollar0) ;
+      case -4: strerr_dief(100, "unmatched ", "}", " in file ", dollar0) ;
+      case -3: strerr_dief(100, "unmatched ", "{", " in file ", dollar0) ;
+      case -2: strerr_dief(100, "syntax error", " in file ", dollar0) ;
+      case -1: strerr_diefusys(111, "parse script", " in file ", dollar0) ;
       case 0 : return 0 ;
     }
   }
@@ -155,7 +155,7 @@ int main (int argc, char const *const *argv, char const *const *envp)
       unsigned int u ;
       if (!uint0_scan(x, &u))
       {
-        strerr_warnw1x("invalid EXECLINE_STRICT value, unsetting it") ;
+        strerr_warnw("invalid EXECLINE_STRICT value, unsetting it") ;
         if (!env_addmodif(&modif, "EXECLINE_STRICT", 0)) goto errenv ;
       }
       else flagstrict = u ;
@@ -171,12 +171,12 @@ int main (int argc, char const *const *argv, char const *const *envp)
       fmtn[uint_fmt(fmtn, nmin)] = 0 ;
       fmta[uint_fmt(fmta, argc)] = 0 ;
       if (flagstrict > 1)
-        strerr_dief4x(100, "too few arguments: expecting at least ", fmtn, " but got ", fmta) ;
+        strerr_dief(100, "too few arguments: expecting at least ", fmtn, " but got ", fmta) ;
       else
-        strerr_warnw4x("too few arguments: expecting at least ", fmtn, " but got ", fmta) ;
+        strerr_warnw("too few arguments: expecting at least ", fmtn, " but got ", fmta) ;
     }
     nc = myexlp(&sa, argv, argc, nmin, dollar0, flagpushenv == 4) ;
-    if (nc < 0) strerr_diefu1sys(111, "substitute positional parameters") ;
+    if (nc < 0) strerr_diefusys(111, "substitute positional parameters") ;
     if (!nc) return 0 ;
     flagpushenv = 0 ;
   }
@@ -196,7 +196,7 @@ int main (int argc, char const *const *argv, char const *const *envp)
 
   {
     char const *v[nc+1] ;
-    if (!env_make(v, nc, sa.s, sa.len)) strerr_diefu1sys(111, "make argv") ;
+    if (!env_make(v, nc, sa.s, sa.len)) strerr_diefusys(111, "make argv") ;
     v[nc] = 0 ;
 
     if (flagpushenv > 1)
@@ -215,5 +215,5 @@ int main (int argc, char const *const *argv, char const *const *envp)
       xexec_e(v, envp) ;
   }
  errenv:
-  strerr_diefu1sys(111, "update environment") ;  
+  strerr_diefusys(111, "update environment") ;  
 }

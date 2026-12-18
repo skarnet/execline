@@ -47,6 +47,12 @@ int main (int argc, char const *const *argv)
     char const *x = getenv("#") ;
     if (!x) strerr_dienotset(100, "#") ;
     if (!uint0_scan(x, &sharp)) strerr_dieinvalid(100, "#") ;
+    for (unsigned int i = 0 ; i <= sharp ; i++)
+    {
+      char fmt[UINT_FMT] ;
+      fmt[uint_fmt(fmt, i)] = 0 ;
+      if (!getenv(fmt)) strerr_dienotset(100, fmt) ;
+    }
   }
 
 
@@ -61,9 +67,9 @@ int main (int argc, char const *const *argv)
       fmtn[uint_fmt(fmtn, n)] = 0 ;
       fmtsharp[uint_fmt(fmtsharp, sharp)] = 0 ;
       if (strict == 1)
-        strerr_warnwu5x("shift", " ", fmtn, " arguments: got ", fmtsharp) ;
+        strerr_warnwu("shift", " ", fmtn, " arguments: got ", fmtsharp) ;
       else
-        strerr_diefu5x(100, "shift", " ", fmtn, " arguments: got ", fmtsharp) ;
+        strerr_diefu(100, "shift", " ", fmtn, " arguments: got ", fmtsharp) ;
     }
     n = sharp ;
   }
@@ -82,8 +88,8 @@ int main (int argc, char const *const *argv)
       if (n > sharp)
       {
         char fmti[UINT_FMT] ;
-        fmti[uint_fmt(fmt, i)] = 0 ;
-        strerr_diefu6x(100, "shift", " block ", fmti, ": too few arguments (", fmt, ")") ;
+        fmti[uint_fmt(fmti, i)] = 0 ;
+        strerr_diefu(100, "shift", " block ", fmti, ": too few arguments (", fmt, ")") ;
       }
       x = getenv(fmt) ;
       if (!x) strerr_dienotset(100, fmt) ;
@@ -95,9 +101,9 @@ int main (int argc, char const *const *argv)
         fmti[uint_fmt(fmti, i)] = 0 ;
         fmtp[uint_fmt(fmtp, n - base)] = 0 ;
         if (strict == 1)
-          strerr_warnw6x("unquoted positional ", x, " at block ", fmti, " position ", fmtp) ;
+          strerr_warnw("unquoted positional ", x, " at block ", fmti, " position ", fmtp) ;
         else
-          strerr_dief6x(100, "unquoted positional ", x, " at block ", fmti, " position ", fmtp) ;
+          strerr_dief(100, "unquoted positional ", x, " at block ", fmti, " position ", fmtp) ;
       }
     }
   }
@@ -109,14 +115,14 @@ int main (int argc, char const *const *argv)
     unsigned int i = 1 ;
     char fmt[UINT_FMT] ;
     fmt[uint_fmt(fmt, sharp - n)] = 0 ;
-    if (!env_mexec("#", fmt)) strerr_diefu1sys(111, "env_mexec") ;
+    if (!env_mexec("#", fmt)) strerr_diefusys(111, "env_mexec") ;
     for (; i <= sharp ; i++)
     {
       char fmu[UINT_FMT] ;
       fmt[uint_fmt(fmt, i)] = 0 ;
       fmu[uint_fmt(fmu, i + n)] = 0 ;
       if (!env_mexec(fmt, i <= (sharp - n) ? getenv(fmu) : 0))
-        strerr_diefu1sys(111, "modify environment") ;
+        strerr_diefusys(111, "modify environment") ;
     }
   }
   xmexec(argv) ;

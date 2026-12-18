@@ -40,8 +40,11 @@ static inline void trap_action (unsigned int i, char const *const *envp, size_t 
       m += uint_fmt(modif + m, i) ;
       modif[m++] = 0 ;
       env_mergen(newenvp, envlen + 3, envp, envlen, modif, m, 2) ;
-      pids[i] = cspawn(argvs[i][0], argvs[i], newenvp, CSPAWN_FLAGS_SELFPIPE_FINISH, 0, 0) ;
-      if (!pids[i]) strerr_diefu2sys(111, "spawn ", argvs[i][0]) ;
+      if (argvs[i][0])
+      {
+        pids[i] = cspawn(argvs[i][0], argvs[i], newenvp, CSPAWN_FLAGS_SELFPIPE_FINISH, 0, 0) ;
+        if (!pids[i]) strerr_diefu2sys(111, "spawn ", argvs[i][0]) ;
+      }
     }
   }
   else kill(pids[SKALIBS_NSIG], i) ;
@@ -137,7 +140,7 @@ int main (int argc, char const **argv, char const *const *envp)
             strerr_diefusys(111, "wait") ;
           if (id <= 0) break ;
           pids[id - 1] = 0 ;
-          if (id == SKALIBS_NSIG + 1) return wait_estatus(wstat) ;
+          if (id == SKALIBS_NSIG + 1) _exit(wait_estatus(wstat)) ;
         }
         break ;
       default :

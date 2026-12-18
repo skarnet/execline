@@ -88,7 +88,7 @@ int main (int argc, char const **argv)
         if (errno != EPIPE) strerr_diefu1sys(111, "skagetlnsep") ;
         if (chomp) break ;
       }
-      if (crunch && value.len == 1) continue ;
+      if (crunch && value.len == 1 && r > 0) continue ;
       if (chomp) value.len-- ;
     }
     else

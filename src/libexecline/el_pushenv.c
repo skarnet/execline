@@ -28,7 +28,7 @@ int el_pushenv (stralloc *sa, char const *const *envp, size_t envlen, char const
     }
     else
     {
-      unsigned int n ;
+      unsigned int n = 0 ;
       char fmt[UINT_FMT+1] = ":" ;
       if (colon + 1 + uint_scan(envp[i] + colon + 1, &n) != equal) goto copyit ;
       j = 1 + uint_fmt(fmt+1, n+1) ;
